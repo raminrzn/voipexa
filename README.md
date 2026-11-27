@@ -47,7 +47,10 @@ Matrix, and has every INLA function voi calls (`inla.mesh.2d`,
 `inla.nonconvex.hull`, `inla.spde2.matern`, `inla.spde.make.A`, `inla.stack`,
 `inla`). On voi's chemotherapy example, EVPPI for the two side-effect
 parameters is 334.03 by INLA against 333.45 by GAM. If the server ever gets
-those libraries, the pin can be dropped.
+those libraries, the pin can be dropped. The build installs INLA's programs as
+root with mode `rwxr--r--`, and jobs run as `www-data`, so the service copies
+them once per container to `/tmp/voipexa_inla_bin`, makes them executable and
+points INLA at the copy (`R/inla.R`).
 
 Not yet available, pending installation on the server:
 
