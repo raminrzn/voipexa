@@ -39,10 +39,18 @@ Published on ModelsCloud as `/resplab/voipexa` (2026-11-07). Every function
 and method that needs neither INLA nor JAGS was checked live against voi run
 locally (see the voiremote README).
 
+**INLA** (`method = "inla"`, from 2026-11-27): the service uses INLA
+**23.04.24**, installed at build time through the `Remotes:` field. Later INLA
+releases need fmesher, which needs sf, which needs the GDAL, GEOS and PROJ
+system libraries that the server lacks. 23.04.24 needs only sp, foreach and
+Matrix, and has every INLA function voi calls (`inla.mesh.2d`,
+`inla.nonconvex.hull`, `inla.spde2.matern`, `inla.spde.make.A`, `inla.stack`,
+`inla`). On voi's chemotherapy example, EVPPI for the two side-effect
+parameters is 334.03 by INLA against 333.45 by GAM. If the server ever gets
+those libraries, the pin can be dropped.
+
 Not yet available, pending installation on the server:
 
-- `method = "inla"`, which needs INLA, fmesher and splancs. fmesher needs sf,
-  and sf needs the GDAL, GEOS, PROJ and udunits system libraries.
 - `evsi(method = "mm")`, which needs JAGS and rjags.
 
 Requests are limited to about 1 MB. Synchronous calls stop at 60 seconds;

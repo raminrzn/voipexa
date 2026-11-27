@@ -1,6 +1,6 @@
 Package: voipexa
 Title: Value of Information (voi) as a ModelsCloud Service
-Version: 0.1.0
+Version: 0.2.0
 Authors@R: person("Ramin", "Rezaeianzadeh", email = "raminrzn@student.ubc.ca",
                   role = c("aut", "cre"))
 Description: Runs the functions of the voi package (Jackson et al.,
@@ -9,13 +9,17 @@ Description: Runs the functions of the voi package (Jackson et al.,
     called by the voiremote client, which sends the arguments as exactly
     encoded data and receives voi's result as the complete R object. Only
     data is accepted; functions of voi that take R functions are not
-    offered.
+    offered. INLA is pinned to 23.04.24, the last release that does not
+    need fmesher and sf (and so GDAL, GEOS and PROJ), which the server
+    lacks. INLA and splancs are listed only so that the server installs
+    them; voi loads them itself.
 License: GPL-3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
 Depends: R (>= 4.0.0)
-Imports: curl, jsonlite, utils, voi
-Suggests: testthat (>= 3.0.0), INLA, splancs, rjags
+Imports: curl, jsonlite, utils, voi, INLA, splancs
+Remotes: url::https://inla.r-inla-download.org/R/stable/src/contrib/INLA_23.04.24.tar.gz
+Suggests: testthat (>= 3.0.0), rjags
 Config/testthat/edition: 3
 URL: https://github.com/raminrzn/voipexa

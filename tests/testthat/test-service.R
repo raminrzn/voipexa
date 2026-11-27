@@ -36,6 +36,17 @@ test_that("voi errors and warnings are returned, not raised", {
   expect_match(o$error, "not found in columns")
 })
 
+test_that("EVPPI by INLA runs through the service and agrees with GAM", {
+  skip_if_not_installed("INLA")
+  args <- list(outputs = voi_data("chemo_nb"), inputs = voi_data("chemo_pars"),
+               pars = c("p_side_effects_t1", "p_side_effects_t2"), method = "inla")
+  o <- call_service("evppi", args, seed = 1)
+  expect_true(o$ok)
+  gam <- voi::evppi(voi::chemo_nb, voi::chemo_pars,
+                    pars = c("p_side_effects_t1", "p_side_effects_t2"))$evppi
+  expect_equal(o$result$evppi, gam, tolerance = 0.01)
+})
+
 test_that("info reports versions and optional components", {
   i <- jsonlite::fromJSON(gateway(fn = "info"))
   expect_equal(i$versions$voi, as.character(utils::packageVersion("voi")))
