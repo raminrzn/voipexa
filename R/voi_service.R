@@ -34,6 +34,7 @@ model_run <- function(fn = "info", args_json = NULL, seed = NULL, ...) {
     }
     args <- if (is.null(args_json)) list() else .vr_decode(.vr_from_json(args_json))
     if (!is.null(seed)) set.seed(as.integer(seed))
+    if (.vp_uses_inla(args)) .vp_inla_ready()
     do.call(getExportedValue("voi", fn), args)
   }, warning = function(w) {
     warns <<- c(warns, conditionMessage(w))
@@ -63,9 +64,11 @@ model_run <- function(fn = "info", args_json = NULL, seed = NULL, ...) {
 #' @export
 voi_service_info <- function(...) {
   has <- function(p) requireNamespace(p, quietly = TRUE)
+  ver <- function(p) if (has(p)) as.character(utils::packageVersion(p)) else NA
   list(versions = list(R = R.version.string,
                        voi = as.character(utils::packageVersion("voi")),
-                       voipexa = as.character(utils::packageVersion("voipexa"))),
+                       voipexa = as.character(utils::packageVersion("voipexa")),
+                       INLA = ver("INLA")),
        functions = .vp_functions,
        optional = list(INLA = has("INLA"), splancs = has("splancs"),
                        rjags = has("rjags")))
