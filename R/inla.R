@@ -13,8 +13,35 @@
   "inla" %in% tolower(as.character(unlist(args$method)))
 }
 
+# Jobs run as www-data, which may have at most 500 processes and threads in
+# total, shared by every service container on the host (RLIMIT_NPROC). INLA
+# runs its programs as child processes and by default uses a thread per core,
+# so it is run with one thread to need as few as possible. voi's call to
+# inla() takes the thread count from these options.
+.vp_inla_threads <- function() {
+  INLA::inla.setOption(num.threads = "1:1")
+  try(INLA::inla.setOption(blas.num.threads = 1L), silent = TRUE)
+  invisible(NULL)
+}
+
+# Appended to an error from a request that used INLA: whether a child process
+# can start at all, the process limit, and the thread setting.
+.vp_inla_note <- function() {
+  started <- tryCatch({ system("true", intern = TRUE); "yes" },
+                      error = function(e) paste("no,", conditionMessage(e)),
+                      warning = function(w) paste("no,", conditionMessage(w)))
+  lim <- tryCatch(grep("Max processes", readLines("/proc/self/limits", warn = FALSE), value = TRUE),
+                  error = function(e) character(0), warning = function(w) character(0))
+  threads <- tryCatch(as.character(INLA::inla.getOption("num.threads")),
+                      error = function(e) "unknown")
+  paste0("test command started: ", started,
+         if (length(lim)) paste0("; ", gsub("\\s+", " ", trimws(lim[1]))) else "",
+         "; INLA threads: ", threads)
+}
+
 .vp_inla_ready <- function(dest = .vp_inla_dir) {
   if (!requireNamespace("INLA", quietly = TRUE)) return(invisible(FALSE))
+  .vp_inla_threads()
   inla_call <- INLA::inla.getOption("inla.call")
   fmesher_call <- INLA::inla.getOption("fmesher.call")
   if (file.access(inla_call, 1) == 0 && file.access(fmesher_call, 1) == 0) {

@@ -50,7 +50,11 @@ parameters is 334.03 by INLA against 333.45 by GAM. If the server ever gets
 those libraries, the pin can be dropped. The build installs INLA's programs as
 root with mode `rwxr--r--`, and jobs run as `www-data`, so the service copies
 them once per container to `/tmp/voipexa_inla_bin`, makes them executable and
-points INLA at the copy (`R/inla.R`).
+points INLA at the copy (`R/inla.R`). INLA runs with one thread
+(`num.threads = "1:1"`): jobs share a limit of 500 processes and threads
+across all services on the server. If an INLA request fails, the error ends
+with a short diagnostic: whether the server could start a test command, the
+process limit, and the thread setting.
 
 Not yet available, pending installation on the server:
 

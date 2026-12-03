@@ -26,6 +26,7 @@ model_run <- function(fn = "info", args_json = NULL, seed = NULL, ...) {
   warns <- character(0)
   msgs <- character(0)
   out <- list(ok = TRUE, fn = fn)
+  uses_inla <- FALSE
   res <- tryCatch(withCallingHandlers({
     if (identical(fn, "info")) return(voi_service_info())
     if (!is.character(fn) || length(fn) != 1L || !fn %in% .vp_functions) {
@@ -34,7 +35,8 @@ model_run <- function(fn = "info", args_json = NULL, seed = NULL, ...) {
     }
     args <- if (is.null(args_json)) list() else .vr_decode(.vr_from_json(args_json))
     if (!is.null(seed)) set.seed(as.integer(seed))
-    if (.vp_uses_inla(args)) .vp_inla_ready()
+    uses_inla <- .vp_uses_inla(args)
+    if (uses_inla) .vp_inla_ready()
     do.call(getExportedValue("voi", fn), args)
   }, warning = function(w) {
     warns <<- c(warns, conditionMessage(w))
@@ -44,7 +46,9 @@ model_run <- function(fn = "info", args_json = NULL, seed = NULL, ...) {
     invokeRestart("muffleMessage")
   }), error = function(e) {
     out$ok <<- FALSE
-    out$error <<- conditionMessage(e)
+    msg <- conditionMessage(e)
+    if (uses_inla) msg <- paste0(msg, " [INLA diagnostics: ", .vp_inla_note(), "]")
+    out$error <<- msg
     NULL
   })
   if (identical(fn, "info")) return(res)

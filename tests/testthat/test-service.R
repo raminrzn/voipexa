@@ -69,3 +69,10 @@ test_that("voi's example datasets can be referenced by name", {
   expect_false(o$ok)
   expect_match(o$error, "Unknown voi dataset")
 })
+
+test_that("an INLA failure note reports process start and thread setting", {
+  note <- voipexa:::.vp_inla_note()
+  expect_type(note, "character")
+  expect_match(note, "^test command started: ")
+  expect_match(note, "INLA threads: ")
+})
